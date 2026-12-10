@@ -1,9 +1,10 @@
-from abc import ABC
+from abc import ABC, abstractmethod
+
 from ..schemas import ChatAgentState
 
 
 class BaseNode(ABC):
-    """Base class for all nodes in the chatbot graph."""
+    """A graph node receives the state and returns only the keys it changes."""
 
-    async def __call__(self, state: ChatAgentState) -> ChatAgentState:
-        raise NotImplementedError("Each node must implement the __call__ method.")
+    @abstractmethod
+    async def __call__(self, state: ChatAgentState) -> dict: ...

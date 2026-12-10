@@ -1,31 +1,24 @@
-"""Schema for tasks"""
+"""Schemas for tasks."""
 
-from typing import Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
+
 from task_tracker.core.enums import TaskEnum
 
 
 class CreateTaskSchema(BaseModel):
-    """schema for creating a new task"""
+    model_config = ConfigDict(use_enum_values=True, validate_default=True)
 
-    title: str
-    description: Optional[str] = ""
-    status: TaskEnum = TaskEnum.PENDING
-
-    class Config:
-        """Pydantic configuration"""
-
-        use_enum_values = True
+    title: str = Field(min_length=1, description="Short title of the task")
+    description: str = Field(default="", description="Details of the task")
+    status: TaskEnum = Field(default=TaskEnum.PENDING, description="Progress of the task")
 
 
-class UpdateTaskSchema(BaseModel):
-    """schema for updating an existing task"""
+class UpdateTaskSchema(CreateTaskSchema):
+    """Full replacement of a task, so every field is required."""
 
-    title: str
     description: str
     status: TaskEnum
 
-    class Config:
-        """Pydantic configuration"""
 
-        use_enum_values = True
+class TaskSchema(UpdateTaskSchema):
+    id: str

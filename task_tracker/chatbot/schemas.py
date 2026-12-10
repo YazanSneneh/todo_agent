@@ -1,31 +1,22 @@
-from typing import Annotated, Any, Optional, Sequence, TypedDict, NotRequired
+from typing import Literal, NotRequired, TypedDict
+
 from pydantic import BaseModel, Field
 
-from langgraph.graph.message import add_messages
-from langchain_core.messages import BaseMessage
+Intent = Literal["create", "update", "delete", "query", "unknown"]
 
 
-class CreateTaskSchema(BaseModel):
-    """Schema for creating a new task."""
-
-    title: str = Field(description="The title of the task")
-    description: str = Field(description="The description of the task")
-    status: str = Field(description="The status of the task")
+class IntentSchema(BaseModel):
+    intent: Intent
 
 
-class UpdateTaskSchema(BaseModel):
-    """Schema for updating an existing task."""
-
-    title: Optional[str] = Field(description="The title of the task")
-    description: Optional[str] = Field(description="The description of the task")
-    status: Optional[str] = Field(description="The status of the task")
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=2000)
+    task_id: str | None = None
 
 
 class ChatAgentState(TypedDict):
-    """State schema for the chatbot agent."""
-
+    message: str
     task_id: NotRequired[str | None]
-    intent: str
-    message: Annotated[Sequence[BaseMessage], add_messages]
-    task: NotRequired[Any]
-    response: Any
+    intent: NotRequired[Intent]
+    response: NotRequired[str]
+    task: NotRequired[dict | None]
