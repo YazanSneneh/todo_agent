@@ -1,23 +1,17 @@
-from app.chatbot.schemas import ChatAgentState
-from app.services.task_service import TaskService
+from task_tracker.services.task_service import TaskService
 
+from ..schemas import ChatAgentState
 from .base_node import BaseNode
 
 
 class DeleteTaskNode(BaseNode):
-    """class to handle deletion via AI"""
+    def __init__(self, service: TaskService) -> None:
+        self.service = service
 
-    def __init__(self, task_service: TaskService) -> None:
-        self.task_service = task_service
-
-    async def __call__(self, state: ChatAgentState) -> ChatAgentState:
-        """Handle task deletion based on delete intent."""
-
+    async def __call__(self, state: ChatAgentState) -> dict:
         task_id = state.get("task_id")
+        if not task_id:
+            return {"response": "Tell me which task to delete by sending its task_id."}
 
-        if task_id is None:
-            raise ValueError("task_id is required for task deletion")
-
-        await self.task_service.update_task(task_id=task_id, task_data={"status": "deleted"})
-        state["response"] = "the task has been deleted successfully."
-        return state
+        await self.service.delete_task(task_id)
+        return {"response": "The task has been deleted."}
